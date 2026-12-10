@@ -5,7 +5,7 @@
   "private": true,
   "packageManager": "bun@1.2.17",
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "dev:turbopack": "next dev --turbopack",
@@ -34,7 +34,8 @@
     "remove:worker": "pm2 delete download-worker",
     "test:commerce": "tsx --test scripts/test-commerce.ts",
     "seed:commerce": "tsx scripts/seed-commerce.ts",
-    "test:commerce:browser": "node scripts/test-commerce-browser.mjs"
+    "test:commerce:browser": "node scripts/test-commerce-browser.mjs",
+    "test:middleware": "tsx --test scripts/test-middleware.ts"
   },
   "dependencies": {
     "@auth/supabase-adapter": "^1.11.1",

@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { LOCALE_CODES } from "@/lib/locales";
-export async function proxy(request: NextRequest) {
+// OpenNext Cloudflare 1.20.2 requires Edge Middleware. Do not migrate this
+// entry point to proxy.ts: Next.js 16 proxies always use the Node.js runtime.
+export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (path.startsWith("/admin") || path.startsWith("/api/admin")) {
     const token = await getToken({

@@ -12,6 +12,22 @@ COMMERCE_DEMO_MODE=true bun run build
 
 Visit `/en`. Preview mode provides seven illustrative models. It does not simulate successful inquiry submission, payment, email or ERP writes. These require configured services and migrations. Do not deploy a demo-mode build as a live catalog.
 
+## Cloudflare build compatibility
+
+The pinned OpenNext Cloudflare adapter (`1.20.2`) requires Edge Middleware. Keep the entry point at `src/middleware.ts` with the `middleware` export; migrating it to Next.js 16 `proxy.ts` switches the runtime to Node.js and causes `Node.js middleware is not currently supported` during `cf:build`. The Next.js middleware deprecation warning is expected for this supported adapter configuration. Other pages and API handlers retain their Node.js runtime.
+
+```sh
+bun run test:middleware
+bun run cf:build
+bunx wrangler deploy --dry-run
+# Publish using the existing deployment workflow:
+bun run cf:deploy
+```
+
+The installed Wrangler 4.125 CLI requires Node.js 22 or later. `.node-version` selects Node.js 22 for Workers Builds, and `package.json` declares the same minimum. If the dashboard explicitly sets `NODE_VERSION`, keep it at 22 or later. A successful `cf:build` and dry run verify the Cloudflare bundle without publishing it. Before changing the entry point in a future adapter upgrade, repeat these checks and the middleware authorization tests.
+
+References: [Next.js 16 runtime migration guidance](https://nextjs.org/docs/app/guides/upgrading/version-16#middleware-to-proxy), [OpenNext Cloudflare runtime support](https://opennext.js.org/cloudflare#supported-nextjs-features), [Workers Builds runtime version files](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/).
+
 ## Database and initial owner
 
 1. Back up with `pg_dump` using the Supabase direct database connection and verify a restore in a separate staging project.
