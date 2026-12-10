@@ -52,7 +52,7 @@ export default async function Home({
           <h1>
             Take the
             <br />
-            long way <em>home.</em>
+            long way <em>home</em>
           </h1>
           <p>
             For the fairway. For your favorite people.
