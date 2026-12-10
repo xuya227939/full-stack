@@ -5,6 +5,7 @@ declare module "next-auth" {
   interface Session {
     user: {
       id: string;
+      role?: "customer" | "admin";
       email?: string | null;
       name?: string | null;
       image?: string | null;
@@ -19,6 +20,7 @@ declare module "next-auth" {
 
   interface User {
     id: string;
+    role?: "customer" | "admin";
     email?: string | null;
     name?: string | null;
     image?: string | null;
@@ -34,6 +36,7 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
+    role?: "customer" | "admin";
     userLevel?: number;
     trialCount?: number;
     trialLimit?: number;

@@ -13,9 +13,12 @@ const nextConfig: NextConfig = {
   },
   compiler: {
     // 生产环境只移除 console.log，保留 console.error 和 console.warn 用于调试
-    removeConsole: process.env.NODE_ENV === "production" ? {
-      exclude: ["error", "warn"],
-    } : false,
+    removeConsole:
+      process.env.NODE_ENV === "production"
+        ? {
+            exclude: ["error", "warn"],
+          }
+        : false,
   },
   reactStrictMode: true,
   devIndicators: false,
@@ -167,166 +170,10 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  // 重定向配置
   async redirects() {
     return [
-      {
-        source: "/home",
-        destination: "/",
-        permanent: true,
-      },
-      {
-        source: "/twitter",
-        destination: "/en/x",
-        permanent: true,
-      },
-      
-      // ===== 修复 404 错误：旧语言代码重定向 =====
-      // /kr → /ko (韩语旧代码)
-      {
-        source: "/kr",
-        destination: "/ko",
-        permanent: true,
-      },
-      {
-        source: "/kr/:path*",
-        destination: "/ko/:path*",
-        permanent: true,
-      },
-      // /zh_CN → /zh (中文旧格式)
-      {
-        source: "/zh_CN",
-        destination: "/zh",
-        permanent: true,
-      },
-      {
-        source: "/zh_CN/:path*",
-        destination: "/zh/:path*",
-        permanent: true,
-      },
-      
-      // ===== 修复 404 错误：平台页面无语言前缀 =====
-      {
-        source: "/youtube",
-        destination: "/en/youtube",
-        permanent: true,
-      },
-      {
-        source: "/tiktok",
-        destination: "/en/tiktok",
-        permanent: true,
-      },
-      {
-        source: "/instagram",
-        destination: "/en/instagram",
-        permanent: true,
-      },
-      {
-        source: "/facebook",
-        destination: "/en/facebook",
-        permanent: true,
-      },
-      {
-        source: "/bilibili",
-        destination: "/en/bilibili",
-        permanent: true,
-      },
-      {
-        source: "/douyin",
-        destination: "/en/douyin",
-        permanent: true,
-      },
-      {
-        source: "/kuaishou",
-        destination: "/en/kuaishou",
-        permanent: true,
-      },
-      {
-        source: "/xiaohongshu",
-        destination: "/en/xiaohongshu",
-        permanent: true,
-      },
-      {
-        source: "/threads",
-        destination: "/en/threads",
-        permanent: true,
-      },
-      {
-        source: "/x",
-        destination: "/en/x",
-        permanent: true,
-      },
-      
-      // ===== 修复 404 错误：其他页面无语言前缀 =====
-      {
-        source: "/pricing",
-        destination: "/en/pricing",
-        permanent: true,
-      },
-      {
-        source: "/faq",
-        destination: "/en/faq",
-        permanent: true,
-      },
-      {
-        source: "/privacy",
-        destination: "/en/privacy",
-        permanent: true,
-      },
-      {
-        source: "/service",
-        destination: "/en/service",
-        permanent: true,
-      },
-      {
-        source: "/download",
-        destination: "/en/download",
-        permanent: true,
-      },
-      {
-        source: "/settings",
-        destination: "/en/settings",
-        permanent: true,
-      },
-      {
-        source: "/login",
-        destination: "/signin",
-        permanent: true,
-      },
-      
-      // ===== 修复 404 错误：博客页面 =====
-      {
-        source: "/blog/:slug*",
-        destination: "/en/blog/:slug*",
-        permanent: true,
-      },
-      
-      // ===== 修复尾部斜杠问题 =====
-      {
-        source: "/en/",
-        destination: "/en",
-        permanent: true,
-      },
-      {
-        source: "/zh/",
-        destination: "/zh",
-        permanent: true,
-      },
-      {
-        source: "/ja/",
-        destination: "/ja",
-        permanent: true,
-      },
-      {
-        source: "/ko/",
-        destination: "/ko",
-        permanent: true,
-      },
-      {
-        source: "/hi/",
-        destination: "/hi",
-        permanent: true,
-      },
+      { source: "/home", destination: "/en", permanent: true },
+      { source: "/login", destination: "/en/signin", permanent: true },
     ];
   },
 

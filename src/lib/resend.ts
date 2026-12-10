@@ -17,6 +17,7 @@ function getResendClient(): Resend {
  * 获取发件人邮箱地址
  */
 function getFromEmail(): string {
+  if (process.env.RESEND_FROM_EMAIL) return process.env.RESEND_FROM_EMAIL;
   // 优先使用 SMTP_USER（如果它已经是一个完整的邮箱地址）
   if (process.env.SMTP_USER?.includes("@")) {
     const email = process.env.SMTP_USER;
@@ -76,14 +77,16 @@ function getFromEmail(): string {
 /**
  * 通用邮件发送函数
  */
-async function sendEmail({
+export async function sendEmail({
   to,
   subject,
   html,
+  idempotencyKey,
 }: {
   to: string | string[];
   subject: string;
   html: string;
+  idempotencyKey?: string;
 }) {
   const resend = getResendClient();
   const fromEmail = getFromEmail();
@@ -97,17 +100,20 @@ async function sendEmail({
     );
   }
 
-  const fromField = `SnapVee <${fromEmail}>`;
+  const fromField = `${process.env.COMMERCE_BRAND_NAME || "VERDANT"} <${fromEmail}>`;
 
-  const result = await resend.emails.send({
-    from: fromField,
-    to: recipients,
-    subject,
-    html,
-    headers: {
-      "X-Mailer": "SnapVee",
+  const result = await resend.emails.send(
+    {
+      from: fromField,
+      to: recipients,
+      subject,
+      html,
+      headers: {
+        "X-Mailer": "VERDANT",
+      },
     },
-  });
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 
   if (result.error) {
     console.error("[Resend] Email send error:", result.error);

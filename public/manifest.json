@@ -1,0 +1,8 @@
+{
+  "name": "VERDANT Electric Vehicles",
+  "short_name": "VERDANT",
+  "start_url": "/en",
+  "display": "standalone",
+  "background_color": "#fafbf7",
+  "theme_color": "#234b36"
+}

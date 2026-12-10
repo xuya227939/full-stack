@@ -1,0 +1,3 @@
+# VERDANT
+Electric golf cart storefront. Browse /en/golf-carts and request a quote at /en/contact.
+This demonstration catalog uses illustrative product data. Confirm specifications, availability and delivery terms directly with the operator.

@@ -1,7 +1,10 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
-import { updateOrderStatus, activateAlipayOrder } from "@/lib/orders";
+import {
+  updateOrderStatus,
+  activateAlipayOrder,
+} from "@/lib/legacy-subscription-orders";
 import { AlipaySdk } from "alipay-sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
 

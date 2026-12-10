@@ -1,134 +1,171 @@
-import { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
-import { defaultMetadata } from "@/app/metadata";
-import { getText, LOCALE_CODES, type Locale } from "@/lib/i18n";
+import Link from "next/link";
 import {
-  getAllProducts,
-  getProductBySlug,
-  getRelatedProducts,
-  t,
-} from "@/constants/products";
+  getProduct,
+  listProducts,
+  isDemoCatalog,
+} from "@/lib/commerce/catalog";
+import { jsonLd, siteUrl, whatsapp } from "@/lib/commerce/config";
 import ShopLayout from "@/components/shop/ShopLayout";
 import ProductCard from "@/components/shop/ProductCard";
 import ProductDetailClient from "./ProductDetailClient";
-
 export const revalidate = 300;
-// 商品来自静态数据，未收录的 slug 直接返回 404（避免 ISR 把 not-found 缓存成 200）
-export const dynamicParams = false;
-
-export async function generateStaticParams() {
-  return LOCALE_CODES.flatMap((lang) =>
-    getAllProducts().map((product) => ({ lang, slug: product.slug })),
-  );
+export function generateStaticParams() {
+  return [];
 }
-
-function resolveLocale(lang: string): Locale {
-  return LOCALE_CODES.includes(lang as Locale) ? (lang as Locale) : "en";
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string; slug: string }>;
-}): Promise<Metadata> {
-  const { lang, slug } = await params;
-  const locale = resolveLocale(lang);
-  const product = getProductBySlug(slug);
-  const base = (defaultMetadata[locale] || defaultMetadata.en) as Metadata;
-
-  if (!product) return base;
-
-  const title = `${t(product.name, locale)} — ${getText("shop.brand", locale)}`;
-  const description = t(product.description, locale);
-
-  return {
-    ...base,
-    title,
-    description,
-    openGraph: {
-      ...base.openGraph,
-      title,
-      description,
-      images: [{ url: product.images[0] }],
-    },
-  };
+}) {
+  const { slug } = await params,
+    p = await getProduct(slug);
+  return p
+    ? {
+        title: `${p.name} electric golf cart | VERDANT`,
+        description: p.description,
+        alternates: { canonical: `/en/product/${p.slug}` },
+        openGraph: {
+          title: p.name,
+          description: p.description,
+          images: p.media.images,
+        },
+      }
+    : { title: "Model not found | VERDANT" };
 }
-
 export default async function ProductPage({
   params,
 }: {
   params: Promise<{ lang: string; slug: string }>;
 }) {
-  const { lang, slug } = await params;
-  const currentLocale = resolveLocale(lang);
-  const product = getProductBySlug(slug);
-
-  if (!product) notFound();
-
-  const related = getRelatedProducts(product, 4);
-
-  // 商品结构化数据，便于搜索引擎抓取价格与库存
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: t(product.name, currentLocale),
-    description: t(product.description, currentLocale),
-    image: product.images,
-    material: t(product.material, currentLocale),
-    offers: {
-      "@type": "Offer",
-      price: product.price,
-      priceCurrency: "USD",
-      availability: product.inStock
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: product.rating,
-      reviewCount: product.reviewCount,
-    },
-  };
-
+  const { lang, slug } = await params,
+    p = await getProduct(slug);
+  if (!p) notFound();
+  const all = await listProducts(),
+    related = all
+      .filter((v) => v.id !== p.id)
+      .sort(
+        (a, b) =>
+          Number(p.related_product_ids.includes(b.id)) -
+          Number(p.related_product_ids.includes(a.id)),
+      )
+      .slice(0, 3);
   return (
-    <ShopLayout currentLocale={currentLocale}>
+    <ShopLayout currentLocale={lang}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: jsonLd({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: p.name,
+            description: p.description,
+            sku: p.sku,
+            image: p.media.images,
+            brand: { "@type": "Brand", name: "VERDANT" },
+            offers: {
+              "@type": "Offer",
+              price: p.price_cents / 100,
+              priceCurrency: "USD",
+              url: `${siteUrl}/en/product/${p.slug}`,
+              availability: "https://schema.org/InStock",
+            },
+          }),
+        }}
       />
-
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <Link
-          href={`/${currentLocale}/shop`}
-          className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.15em] text-neutral-500 transition-colors hover:text-neutral-900"
-        >
-          <ChevronLeft className="h-3.5 w-3.5" />
-          {getText("shop.product.back", currentLocale)}
-        </Link>
-      </div>
-
-      <ProductDetailClient product={product} currentLocale={currentLocale} />
-
-      {related.length > 0 && (
-        <section className="border-t border-neutral-200">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-            <h2 className="text-xl font-light tracking-tight text-neutral-900">
-              {getText("shop.product.related", currentLocale)}
-            </h2>
-            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
-              {related.map((item) => (
-                <ProductCard
-                  key={item.slug}
-                  product={item}
-                  currentLocale={currentLocale}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
+      {!!p.faqs.length && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLd({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: p.faqs.map((f) => ({
+                "@type": "Question",
+                name: f.question,
+                acceptedAnswer: { "@type": "Answer", text: f.answer },
+              })),
+            }),
+          }}
+        />
       )}
+      <div className="v-breadcrumb">
+        <Link href={`/${lang}/golf-carts`}>Collection</Link>
+        <span>/ {p.name}</span>
+      </div>
+      {isDemoCatalog() && (
+        <p className="v-demo-note v-container">
+          Illustrative model · Sample price and specifications. Request a quote
+          for confirmed details.
+        </p>
+      )}
+      <ProductDetailClient product={p} currentLocale={lang} />
+      <section className="v-section v-details-grid">
+        <div>
+          <span className="v-eyebrow">THE DETAILS THAT MATTER</span>
+          <h2>
+            Thoughtfully <em>equipped.</em>
+          </h2>
+          <dl className="v-specs">
+            {Object.entries(p.specs).map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h3>Equipment & accessories</h3>
+          <ul>
+            {p.accessories.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+          <h3>Made for</h3>
+          <p>{p.use_cases.join(" · ")}</p>
+          <h3>Warranty & care</h3>
+          <p>{p.warranty_summary}</p>
+          <Link className="v-inline-link" href={`/${lang}/warranty`}>
+            Explore ownership support ↗
+          </Link>
+          {whatsapp && (
+            <p>
+              <a
+                className="v-inline-link"
+                href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hello, I am interested in ${p.name} (${p.model_code}, ${p.sku}).`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ask about this model on WhatsApp ↗
+              </a>
+            </p>
+          )}
+        </div>
+      </section>
+      <section className="v-section v-faq-section">
+        <h2>
+          A few things to <em>know.</em>
+        </h2>
+        {p.faqs.map((f) => (
+          <details key={f.question}>
+            <summary>{f.question}</summary>
+            <p>{f.answer}</p>
+          </details>
+        ))}
+      </section>
+      <section className="v-section">
+        <div className="v-section-heading">
+          <h2>
+            More ways to <em>wander.</em>
+          </h2>
+        </div>
+        <div className="v-product-grid">
+          {related.map((p) => (
+            <ProductCard key={p.id} product={p} currentLocale={lang} />
+          ))}
+        </div>
+      </section>
     </ShopLayout>
   );
 }

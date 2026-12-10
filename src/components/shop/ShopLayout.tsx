@@ -1,28 +1,35 @@
-import ShopHeader from "@/components/shop/ShopHeader";
-import ShopFooter from "@/components/shop/ShopFooter";
-import CartDrawer from "@/components/shop/CartDrawer";
-import type { Locale } from "@/lib/i18n";
-
-/**
- * 电商站通用布局：公告条 + 顶部导航 + 购物车抽屉 + 页脚
- * 整体固定浅色底，不跟随系统深色模式。
- */
-function ShopLayout({
+import ShopHeader from "./ShopHeader";
+import ShopFooter from "./ShopFooter";
+import CartDrawer from "./CartDrawer";
+import { whatsapp } from "@/lib/commerce/config";
+import { MessageCircle } from "lucide-react";
+export default function ShopLayout({
   children,
-  currentLocale,
+  currentLocale = "en",
 }: {
   children: React.ReactNode;
-  currentLocale: Locale;
+  currentLocale?: string;
 }) {
   return (
-    // 注意：这里不能加 overflow-x-hidden，否则 header 的 sticky 会失效
-    <div className="flex min-h-screen flex-col bg-white text-neutral-900">
+    <div className="verdant">
+      <a className="v-skip" href="#main-content">
+        Skip to content
+      </a>
       <ShopHeader currentLocale={currentLocale} />
-      <main className="flex-1">{children}</main>
+      <main id="main-content">{children}</main>
       <ShopFooter currentLocale={currentLocale} />
       <CartDrawer currentLocale={currentLocale} />
+      {whatsapp && (
+        <a
+          className="v-whatsapp"
+          href={`https://wa.me/${whatsapp}?text=${encodeURIComponent("Hello, I would like to know more about VERDANT golf carts.")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+        >
+          <MessageCircle size={23} />
+        </a>
+      )}
     </div>
   );
 }
-
-export default ShopLayout;
